@@ -1,0 +1,174 @@
+import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, Mesh, PointLight, InstancedMesh, Object3D, Vector3 } from "three";
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const _GLOBAL = {
+  // firefliesCount: 10,
+};
+
+const renderer = new WebGLRenderer();
+const canvas = renderer.domElement;
+
+canvas.style.cssText = `
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+`;
+
+document.body.appendChild(renderer.domElement);
+
+const scene = new Scene();
+
+/* ------------------ CAMERA ------------------ */
+const camera = new PerspectiveCamera();
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.minPolarAngle = Math.PI / 3;
+controls.maxPolarAngle = Math.PI / 2;
+controls.minAzimuthAngle = Math.PI / 3;
+controls.maxAzimuthAngle = -Math.PI / 1.2;
+controls.minDistance = 5;
+controls.maxDistance = 27;
+
+/* ------------------ LUCIOLES ------------------ */
+const fireflies = () => {
+  const firefliesCount = 10;
+  const fireflyShape = new SphereGeometry( 0.03, 15, 15 );
+  const fireflyLightningMaterial = new MeshStandardMaterial({
+    color: 0x1a1a00,
+    emissive: 0xd4ff33,
+    emissiveIntensity: 3.5,
+    toneMapped: false 
+  });
+  const fireflyLight = new PointLight(0xd4ff33, 0.8, 2.5, 2);
+  const fireflies = new InstancedMesh( fireflyShape, fireflyLightningMaterial, firefliesCount );
+  fireflies.add(fireflyLight);
+
+  const blankObject = new Object3D();
+
+  const firefliesDatas = [];
+
+  for (let i = 0; i < firefliesCount; i++) {
+    const position = new Vector3(Math.random(), Math.random() * (2.5 - 0.2) + 0.2, Math.random());
+
+    firefliesDatas.push({
+      position,
+      // Déplacement horizontal : entre 0.4 et 1.6 (à l'échelle de la scène, ~7 unités de large)
+      amplitudeX: 0.2 + Math.random() * 1.8,
+      // Flottement vertical plus discret : entre 0.1 et 0.4,
+      // limité pour que la luciole ne passe jamais sous le sol (y min ≈ 0.1)
+      amplitudeY: Math.min(0.1 + Math.random() * 0.3, position.y - 0.1),
+      // Profondeur : volontairement différente de X pour que chaque luciole ait sa propre "forme" de boucle
+      amplitudeZ: 0.3 + Math.random() * 1.5,
+      startAngle: Math.random() * Math.PI * 2,
+    })
+  }
+
+  // fireflies.position.set(1, 1, 0);
+  
+  fireflies.onBeforeRender = () => {
+    // const angle = performance.now()/1000;
+    const timer = performance.now()/1000;
+
+    // Une seule luciole
+    // const x = 1+Math.cos(angle)*2;
+    // const z = Math.sin(angle/2);
+    // délai + sin ou cos(délai+temps*accélération)*rayon
+    // const y = 2+Math.sin(10+angle*2)*0.6;
+    // fireflies.position.x = x;
+    // fireflies.position.z = z;
+    // fireflies.position.y = y;
+
+    for (let i = 0; i < firefliesCount; i++) {
+      const {position, amplitudeX, amplitudeY, amplitudeZ, startAngle} = firefliesDatas[i];
+
+      const angle = startAngle + timer;
+
+      blankObject.position.x = position.x + Math.cos(angle) * amplitudeX;
+      blankObject.position.y = position.y + Math.sin(angle) * amplitudeY;
+      blankObject.position.z = position.z + Math.cos(angle) * amplitudeZ;
+
+      blankObject.updateMatrix();
+
+      fireflies.setMatrixAt(i, blankObject.matrix);
+    }
+
+    fireflies.instanceMatrix.needsUpdate = true;
+  }
+
+  scene.add(fireflies);
+};
+
+/* ------------------ 3D MODEL ------------------ */
+const loadScene = async () => {
+  const loader = new GLTFLoader();
+  const gltfObject = await loader.loadAsync('final-scene.glb');
+  scene.add(gltfObject.scene);
+
+  // camera.position.copy(gltfObject.scene.getObjectByName('Camera').position);
+  // camera.rotation.copy(gltfObject.scene.getObjectByName('Camera').rotation);
+  camera.copy(gltfObject.scene.getObjectByName('Camera'));
+  scene.add(camera);
+
+  console.log(gltfObject.scene.getObjectByName('AmbiantLight01'));
+  console.log(gltfObject.scene.getObjectByName('AmbiantLight02'));
+  console.log(gltfObject.scene.getObjectByName('AmbiantLight03'));
+  
+  const light1 = new RectAreaLight();
+  light1.position.copy(gltfObject.scene.getObjectByName('AmbiantLight01').position);
+  light1.rotation.copy(gltfObject.scene.getObjectByName('AmbiantLight01').rotation);
+  light1.width = 6.93502;
+  light1.height = 6.93502;
+  light1.color.set(0xf2ffff);
+  light1.power = 140*2;
+  light1.castShadow = true;
+  scene.add(light1);
+
+  const light2 = new RectAreaLight();
+  light2.position.copy(gltfObject.scene.getObjectByName('AmbiantLight02').position);
+  light2.rotation.copy(gltfObject.scene.getObjectByName('AmbiantLight02').rotation);
+  light2.width = 2.62523;
+  light2.height = 2.62523;
+  light2.color.set(0xADFFC6);
+  light2.power = 75.3*2;
+  light2.castShadow = true;
+  scene.add(light2);
+
+  const light3 = new RectAreaLight();
+  light3.position.copy(gltfObject.scene.getObjectByName('AmbiantLight03').position);
+  light3.rotation.copy(gltfObject.scene.getObjectByName('AmbiantLight03').rotation);
+  light3.width = 2.62523;
+  light3.height = 2.62523;
+  light3.color.set(0xFAFFA1);
+  light3.power = 65*2;
+  light3.castShadow = true;
+  scene.add(light3);
+}
+
+/* ------------------ WINDOW RESIZE ------------------ */
+const onResize = () => {
+  const width = globalThis.innerWidth;
+  const height = globalThis.innerHeight;
+
+  renderer.setSize(width, height);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+};
+
+globalThis.addEventListener('resize', onResize);
+
+const onDraw = () => {
+  renderer.render(scene, camera);
+}
+
+const onRender = () => {
+  onDraw();
+}
+
+/* ------------------ LOAD ELEMENTS ------------------ */
+onResize();
+onRender();
+loadScene();
+fireflies();
+
+renderer.setAnimationLoop(onRender);
