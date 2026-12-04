@@ -170,12 +170,9 @@ const loadScene = async () => {
     });
     
     const portalLight = new PointLight(0x3399FF, 3, 4, 2);
-    portalLight.position.copy(portal.position);
     portal.add(portalLight);
-    scene.add(portalLight);
   })
 }
-
 
 
 /* ------------------ WINDOW RESIZE ------------------ */
