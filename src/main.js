@@ -42,7 +42,7 @@ const fireflies = () => {
 
   const fireflyLights = [];
   for (let i = 0; i < firefliesCount; i++) {
-    const fireflyLight = new PointLight(0xd4ff33, 0.8, 2.5, 2);
+    const fireflyLight = new PointLight(0xd4ff33, 0.3, 2.5, 2);
     fireflies.add(fireflyLight);
     fireflyLights.push(fireflyLight);
   }
@@ -56,14 +56,13 @@ const fireflies = () => {
 
     firefliesDatas.push({
       position,
-      // Déplacement horizontal : entre 0.4 et 1.6 (à l'échelle de la scène, ~7 unités de large)
-      amplitudeX: 0.2 + Math.random() * 1.8,
-      // Flottement vertical plus discret : entre 0.1 et 0.4,
-      // limité pour que la luciole ne passe jamais sous le sol (y min ≈ 0.1)
-      amplitudeY: Math.min(0.1 + Math.random() * 0.3, position.y - 0.1),
-      // Profondeur : volontairement différente de X pour que chaque luciole ait sa propre "forme" de boucle
-      amplitudeZ: 0.3 + Math.random() * 1.5,
-      startAngle: Math.random() * Math.PI * 2,
+      // Déplacement horizontal : entre 0.2 et 2.6
+      amplitudeX: 0.2 + Math.random() * 3.5,
+      // Flottement vertical plus discret : entre 0.1 (au dessus du sol) et 0.6
+      amplitudeY: Math.min(0.1 + Math.random() * 0.5, position.y - 0.1),
+      // Profondeur : entre 0.3 et 3.1
+      amplitudeZ: 0.3 + Math.random() * 2.8,
+      startAngle: Math.random() * Math.PI * 3,
     })
   }
 
@@ -85,10 +84,10 @@ const fireflies = () => {
     for (let i = 0; i < firefliesCount; i++) {
       const {position, amplitudeX, amplitudeY, amplitudeZ, startAngle} = firefliesDatas[i];
 
-      const angle = startAngle + timer;
+      const angle = startAngle + timer*0.8;
 
-      blankObject.position.x = position.x + Math.cos(angle) * amplitudeX;
-      blankObject.position.y = position.y + Math.sin(angle) * amplitudeY;
+      blankObject.position.x = position.x + Math.cos(angle*0.5) * amplitudeX;
+      blankObject.position.y = position.y + Math.sin(angle/2) * amplitudeY;
       blankObject.position.z = position.z + Math.cos(angle) * amplitudeZ;
 
       blankObject.updateMatrix();
