@@ -1,4 +1,4 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, Mesh, PointLight, InstancedMesh, Object3D, Vector3 } from "three";
+import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, Mesh, PointLight, InstancedMesh, Object3D, Vector3, DoubleSide } from "three";
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -114,9 +114,10 @@ const loadScene = async () => {
   camera.copy(gltfObject.scene.getObjectByName('Camera'));
   scene.add(camera);
 
-  console.log(gltfObject.scene.getObjectByName('AmbiantLight01'));
-  console.log(gltfObject.scene.getObjectByName('AmbiantLight02'));
-  console.log(gltfObject.scene.getObjectByName('AmbiantLight03'));
+  /* --- LUMIÈRE DE LA SCÈNE --- */
+  // console.log(gltfObject.scene.getObjectByName('AmbiantLight01'));
+  // console.log(gltfObject.scene.getObjectByName('AmbiantLight02'));
+  // console.log(gltfObject.scene.getObjectByName('AmbiantLight03'));
   
   const light1 = new RectAreaLight();
   light1.position.copy(gltfObject.scene.getObjectByName('AmbiantLight01').position);
@@ -124,7 +125,7 @@ const loadScene = async () => {
   light1.width = 6.93502;
   light1.height = 6.93502;
   light1.color.set(0xf2ffff);
-  light1.power = 140*2;
+  light1.power = 140;
   light1.castShadow = true;
   scene.add(light1);
 
@@ -134,7 +135,7 @@ const loadScene = async () => {
   light2.width = 2.62523;
   light2.height = 2.62523;
   light2.color.set(0xADFFC6);
-  light2.power = 75.3*2;
+  light2.power = 75.3;
   light2.castShadow = true;
   scene.add(light2);
 
@@ -144,10 +145,37 @@ const loadScene = async () => {
   light3.width = 2.62523;
   light3.height = 2.62523;
   light3.color.set(0xFAFFA1);
-  light3.power = 65*2;
+  light3.power = 65;
   light3.castShadow = true;
   scene.add(light3);
+
+
+  /* --- LUMIÈRE DES PORTAILS --- */
+  const portals = [1, 2, 3, 4, 5]
+  .map((i) => gltfObject.scene.getObjectByName('portal0' + i))
+  .filter(Boolean);
+  // console.log(portals);
+  
+  portals.forEach((portal) => {
+    portal.material = new MeshStandardMaterial({
+      color: 0x3399FF,
+      emissive: 0x3399FF,
+      emissiveIntensity: 1.5,
+      toneMapped: false,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+    
+    const portalLight = new PointLight(0x3399FF, 3, 4, 2);
+    portalLight.position.copy(portal.position);
+    portal.add(portalLight);
+    scene.add(portalLight);
+  })
 }
+
+
 
 /* ------------------ WINDOW RESIZE ------------------ */
 const onResize = () => {
