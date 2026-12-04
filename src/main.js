@@ -2,10 +2,6 @@ import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry,
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const _GLOBAL = {
-  // firefliesCount: 10,
-};
-
 const renderer = new WebGLRenderer();
 const canvas = renderer.domElement;
 
@@ -40,9 +36,16 @@ const fireflies = () => {
     emissiveIntensity: 3.5,
     toneMapped: false 
   });
-  const fireflyLight = new PointLight(0xd4ff33, 0.8, 2.5, 2);
+  // const fireflyLight = new PointLight(0xd4ff33, 0.8, 2.5, 2);
   const fireflies = new InstancedMesh( fireflyShape, fireflyLightningMaterial, firefliesCount );
-  fireflies.add(fireflyLight);
+  // fireflies.add(fireflyLight);
+
+  const fireflyLights = [];
+  for (let i = 0; i < firefliesCount; i++) {
+    const fireflyLight = new PointLight(0xd4ff33, 0.8, 2.5, 2);
+    fireflies.add(fireflyLight);
+    fireflyLights.push(fireflyLight);
+  }
 
   const blankObject = new Object3D();
 
@@ -91,6 +94,8 @@ const fireflies = () => {
       blankObject.updateMatrix();
 
       fireflies.setMatrixAt(i, blankObject.matrix);
+
+      fireflyLights[i].position.copy(blankObject.position);
     }
 
     fireflies.instanceMatrix.needsUpdate = true;
