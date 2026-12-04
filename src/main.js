@@ -113,6 +113,7 @@ const loadScene = async () => {
   // camera.rotation.copy(gltfObject.scene.getObjectByName('Camera').rotation);
   camera.copy(gltfObject.scene.getObjectByName('Camera'));
   scene.add(camera);
+  onResize();
 
   /* --- LUMIÈRE DE LA SCÈNE --- */
   // console.log(gltfObject.scene.getObjectByName('AmbiantLight01'));
