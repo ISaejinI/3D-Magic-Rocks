@@ -1,4 +1,4 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, Mesh, PointLight, InstancedMesh, Object3D, Vector3, DoubleSide } from "three";
+import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, PointLight, InstancedMesh, Object3D, Vector3, DoubleSide, Box3 } from "three";
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -178,29 +178,70 @@ const loadScene = async () => {
   .map((i) => gltfObject.scene.getObjectByName('arbre0' + i))
   .filter(Boolean);
 
+  gltfObject.scene.updateMatrixWorld(true);
+
   trees.forEach((tree) => {
-    treesDatas.push({
+    const treeData = {
       tree,
-      baseRotation: tree.rotation.clone(),
       amplitude: 0 + Math.random() * 0.05,
       speed: 0.8 + Math.random() * 0.6,
       startAngle: Math.random() * Math.PI * 2,
+    };
+    treesDatas.push(treeData);
+
+    const box = new Box3().setFromObject(tree);
+
+    const swayUniforms = {
+      uTime: treesTime,
+      uAmplitude: { value: treeData.amplitude },
+      uSpeed: { value: treeData.speed },
+      uStartAngle: { value: treeData.startAngle },
+      uBaseY: { value: box.min.y },
+      uHeight: { value: box.max.y - box.min.y },
+    };
+
+    tree.traverse((child) => {
+      if (!child.isMesh) return;
+
+      child.material = child.material.clone();
+
+      child.material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, swayUniforms);
+
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `
+            #include <common>
+            uniform float uTime;
+            uniform float uAmplitude;
+            uniform float uSpeed;
+            uniform float uStartAngle;
+            uniform float uBaseY;
+            uniform float uHeight;
+          `)
+          .replace('#include <project_vertex>', `
+            vec4 swayPosition = modelMatrix * vec4( transformed, 1.0 );
+
+            float h = clamp( ( swayPosition.y - uBaseY ) / uHeight, 0.0, 1.0 );
+            float bend = h * h * uHeight * uAmplitude;
+
+            float angle = uStartAngle + uTime * uSpeed;
+            swayPosition.x += sin( angle ) * bend;
+            swayPosition.z += cos( angle * 0.7 ) * bend * 0.5;
+
+            vec4 mvPosition = viewMatrix * swayPosition;
+            gl_Position = projectionMatrix * mvPosition;
+          `);
+      };
     });
   })
 }
 
 const treesDatas = [];
+const treesTime = { value: 0 };
 
 const animateTrees = () => {
-  const timer = performance.now()/1000;
-
-  treesDatas.forEach(({ tree, baseRotation, amplitude, speed, startAngle }) => {
-    const angle = startAngle + timer * speed;
-    tree.rotation.z = baseRotation.z + Math.sin(angle) * amplitude;
-    tree.rotation.x = baseRotation.x + Math.cos(angle * 0.7) * amplitude * 0.5;
-  });
+  treesTime.value = performance.now()/1000;
 }
-
 
 /* ------------------ WINDOW RESIZE ------------------ */
 const onResize = () => {
