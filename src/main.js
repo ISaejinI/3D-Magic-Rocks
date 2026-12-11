@@ -1,6 +1,11 @@
 import { WebGLRenderer, Scene, PerspectiveCamera, RectAreaLight, SphereGeometry, MeshStandardMaterial, Mesh, PointLight, InstancedMesh, Object3D, Vector3, DoubleSide } from "three";
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import Stats from 'three/addons/libs/stats.module.js';
+
+var stats = new Stats();
+stats.showPanel( 0 );
+document.body.appendChild( stats.dom );
 
 const renderer = new WebGLRenderer();
 const canvas = renderer.domElement;
@@ -237,8 +242,10 @@ const onDraw = () => {
 }
 
 const onRender = () => {
+  stats.begin();
   animateTrees();
   onDraw();
+  stats.end();
 }
 
 /* ------------------ LOAD ELEMENTS ------------------ */
