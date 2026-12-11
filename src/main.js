@@ -151,7 +151,7 @@ const loadScene = async () => {
   scene.add(light3);
 
 
-  /* --- LUMIÈRE DES PORTAILS --- */
+  /* ------------------ LUMIÈRE DES PORTAILS ------------------ */
   const portals = [1, 2, 3, 4, 5]
   .map((i) => gltfObject.scene.getObjectByName('portal0' + i))
   .filter(Boolean);
@@ -169,9 +169,19 @@ const loadScene = async () => {
       side: DoubleSide,
     });
     
-    const portalLight = new PointLight(0x3399FF, 3, 4, 2);
+    const portalLight = new PointLight(0x3399FF, 0, 4, 2);
     portal.add(portalLight);
+    portal.userData.portalLight = portalLight;
   })
+
+  /* ------------------ ANIMATION DES PORTAILS ------------------ */
+  document.addEventListener("click", () => {
+    portals.forEach((portal) => {
+      // console.log(portal)
+      const isOn = portal.userData.portalLight.intensity > 0;
+      portal.userData.portalLight.intensity = isOn ? 0 : 3;
+    });
+  });
 
   /* ------------------ ARBRES ------------------ */
   const trees = [1, 2, 3, 4, 5, 6]
@@ -189,6 +199,7 @@ const loadScene = async () => {
   })
 }
 
+/* ------------------ ANIMATION DES ARBRES ------------------ */
 const treesDatas = [];
 
 const animateTrees = () => {
@@ -200,7 +211,6 @@ const animateTrees = () => {
     tree.rotation.x = baseRotation.x + Math.cos(angle * 0.7) * amplitude * 0.5;
   });
 }
-
 
 /* ------------------ WINDOW RESIZE ------------------ */
 const onResize = () => {
