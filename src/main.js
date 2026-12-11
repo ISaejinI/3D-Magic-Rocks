@@ -168,6 +168,8 @@ const loadScene = async () => {
       depthWrite: false,
       side: DoubleSide,
     });
+
+    portal.scale.set(0, 0, 0);
     
     const portalLight = new PointLight(0x3399FF, 0, 4, 2);
     portal.add(portalLight);
@@ -180,6 +182,12 @@ const loadScene = async () => {
       // console.log(portal)
       const isOn = portal.userData.portalLight.intensity > 0;
       portal.userData.portalLight.intensity = isOn ? 0 : 3;
+      portal.scale.set(isOn ? 0 : 1, isOn ? 0 : 1, isOn ? 0 : 1);
+
+      // Animation smooth du portail
+      // Durée de l'animation 0.5sec
+      // Lumière du portail : Pas lumineuse -> 150% lumineux -> 100% lumineux
+      // Portail : scale 0,0,0 -> 1,1,1
     });
   });
 
