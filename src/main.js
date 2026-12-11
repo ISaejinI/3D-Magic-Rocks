@@ -179,9 +179,26 @@ const loadScene = async () => {
   .filter(Boolean);
 
   trees.forEach((tree) => {
-    // TODO : ajouter un sin ou cos pour faire onduler l'arbre
-    const timer = performance.now()/1000;
+    treesDatas.push({
+      tree,
+      baseRotation: tree.rotation.clone(),
+      amplitude: 0 + Math.random() * 0.05,
+      speed: 0.8 + Math.random() * 0.6,
+      startAngle: Math.random() * Math.PI * 2,
+    });
   })
+}
+
+const treesDatas = [];
+
+const animateTrees = () => {
+  const timer = performance.now()/1000;
+
+  treesDatas.forEach(({ tree, baseRotation, amplitude, speed, startAngle }) => {
+    const angle = startAngle + timer * speed;
+    tree.rotation.z = baseRotation.z + Math.sin(angle) * amplitude;
+    tree.rotation.x = baseRotation.x + Math.cos(angle * 0.7) * amplitude * 0.5;
+  });
 }
 
 
@@ -202,6 +219,7 @@ const onDraw = () => {
 }
 
 const onRender = () => {
+  animateTrees();
   onDraw();
 }
 
