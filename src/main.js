@@ -172,6 +172,16 @@ const loadScene = async () => {
     const portalLight = new PointLight(0x3399FF, 3, 4, 2);
     portal.add(portalLight);
   })
+
+  /* ------------------ ARBRES ------------------ */
+  const trees = [1, 2, 3, 4, 5, 6]
+  .map((i) => gltfObject.scene.getObjectByName('arbre0' + i))
+  .filter(Boolean);
+
+  trees.forEach((tree) => {
+    // TODO : ajouter un sin ou cos pour faire onduler l'arbre
+    const timer = performance.now()/1000;
+  })
 }
 
 
